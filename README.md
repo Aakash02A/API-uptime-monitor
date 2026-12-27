@@ -44,6 +44,7 @@ DB_URL=jdbc:postgresql://localhost:5432/uptime_monitor
 DB_USERNAME=uptime
 DB_PASSWORD=change-this-password
 ALERT_WEBHOOK_URL=
+OPENAI_API_KEY=
 ```
 
 Start PostgreSQL:
@@ -52,7 +53,7 @@ Start PostgreSQL:
 docker compose up -d postgres
 ```
 
-The backend imports the root `.env` from `backend/` through `spring.config.import`. Leave `ALERT_WEBHOOK_URL` blank to log state-change alerts locally, or set it to an HTTP webhook URL.
+The backend imports the root `.env` from `backend/` through `spring.config.import`. Leave `ALERT_WEBHOOK_URL` blank to log state-change alerts locally, or set it to an HTTP webhook URL. `OPENAI_API_KEY` is optional; without it, incident summaries use the deterministic rule-based fallback.
 
 For an existing PostgreSQL server, create a database and user, then set `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` to match that server.
 
@@ -85,5 +86,6 @@ OpenAPI JSON: [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-d
 | `GET` | `/api/monitors/{id}/logs?limit=50` | Get recent ping logs; `limit` is capped at 200. |
 | `GET` | `/api/monitors/{id}/summary?hours=24` | Get uptime, average latency, ping counts, and open incident count for a time window. |
 | `GET` | `/api/monitors/{id}/incidents` | Get incident history, newest first. |
+| `GET` | `/api/monitors/{id}/incidents/{incidentId}/ai-summary` | Summarize an incident using AI when configured, otherwise rule-based analysis from the 10 most recent pings. |
 
 All endpoints are also documented in Swagger UI. Unknown monitor IDs return `404 Not Found`.

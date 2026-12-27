@@ -1,5 +1,6 @@
 package com.example.demo.monitor;
 
+import com.example.demo.incident.IncidentNotFoundException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MonitorNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleMonitorNotFound(MonitorNotFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("message", exception.getMessage()));
+    }
+
+    @ExceptionHandler(IncidentNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleIncidentNotFound(IncidentNotFoundException exception) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of("message", exception.getMessage()));
     }

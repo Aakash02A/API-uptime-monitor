@@ -11,6 +11,8 @@ public interface PingLogRepository extends JpaRepository<PingLog, Long> {
 
     List<PingLog> findTop20ByMonitoredUrlIdOrderByCheckedAtDesc(Long monitoredUrlId);
 
+    List<PingLog> findTop10ByMonitoredUrlIdOrderByCheckedAtDesc(Long monitoredUrlId);
+
     void deleteByMonitoredUrlId(Long monitoredUrlId);
 
     List<PingLog> findByMonitoredUrlIdOrderByCheckedAtDesc(Long monitoredUrlId, Pageable pageable);

@@ -8,6 +8,8 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
 
     Optional<Incident> findByMonitoredUrlIdAndIsResolvedFalse(Long monitoredUrlId);
 
+    Optional<Incident> findByIdAndMonitoredUrlId(Long id, Long monitoredUrlId);
+
     List<Incident> findAllByMonitoredUrlIdOrderByStartedAtDesc(Long monitoredUrlId);
 
     void deleteByMonitoredUrlId(Long monitoredUrlId);

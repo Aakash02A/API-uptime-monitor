@@ -13,14 +13,28 @@ import org.springframework.web.bind.annotation.RestController;
 public class IncidentController {
 
     private final IncidentService incidentService;
+    private final IncidentAiSummaryService incidentAiSummaryService;
 
-    public IncidentController(IncidentService incidentService) {
+    public IncidentController(
+            IncidentService incidentService,
+            IncidentAiSummaryService incidentAiSummaryService) {
         this.incidentService = incidentService;
+        this.incidentAiSummaryService = incidentAiSummaryService;
     }
 
     @GetMapping
     @Operation(summary = "List monitor incidents", description = "Return the monitor's incident history, newest first.")
     public ResponseEntity<List<IncidentResponse>> getIncidents(@PathVariable("id") Long monitorId) {
         return ResponseEntity.ok(incidentService.getIncidents(monitorId));
+    }
+
+    @GetMapping("/{incidentId}/ai-summary")
+    @Operation(
+            summary = "Generate an incident diagnostic summary",
+            description = "Analyze the incident and the monitor's 10 most recent ping logs using AI when configured, otherwise return a deterministic rule-based summary.")
+    public ResponseEntity<IncidentAiSummaryResponse> getAiSummary(
+            @PathVariable("id") Long monitorId,
+            @PathVariable Long incidentId) {
+        return ResponseEntity.ok(incidentAiSummaryService.summarize(monitorId, incidentId));
     }
 }
