@@ -2,6 +2,7 @@ package com.example.demo.ping;
 
 import com.example.demo.monitor.MonitoredUrl;
 import com.example.demo.monitor.MonitoredUrlRepository;
+import com.example.demo.incident.IncidentService;
 import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -13,14 +14,17 @@ public class PingService {
     private final RestClient restClient;
     private final PingLogRepository pingLogRepository;
     private final MonitoredUrlRepository monitoredUrlRepository;
+    private final IncidentService incidentService;
 
     public PingService(
             RestClient pingRestClient,
             PingLogRepository pingLogRepository,
-            MonitoredUrlRepository monitoredUrlRepository) {
+            MonitoredUrlRepository monitoredUrlRepository,
+            IncidentService incidentService) {
         this.restClient = pingRestClient;
         this.pingLogRepository = pingLogRepository;
         this.monitoredUrlRepository = monitoredUrlRepository;
+        this.incidentService = incidentService;
     }
 
     public PingLog pingUrl(MonitoredUrl monitoredUrl) {
@@ -51,7 +55,9 @@ public class PingService {
                 .errorMessage(errorMessage)
                 .checkedAt(checkedAt)
                 .build();
-        return pingLogRepository.save(pingLog);
+        PingLog savedLog = pingLogRepository.save(pingLog);
+        incidentService.handlePingResult(monitoredUrl, savedLog);
+        return savedLog;
     }
 
     private String shortenError(RestClientException exception) {

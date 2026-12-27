@@ -1,5 +1,7 @@
 package com.example.demo.monitor;
 
+import com.example.demo.incident.IncidentRepository;
+import com.example.demo.ping.PingLogRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -9,9 +11,16 @@ import org.springframework.transaction.annotation.Transactional;
 public class MonitorService {
 
     private final MonitoredUrlRepository monitoredUrlRepository;
+    private final PingLogRepository pingLogRepository;
+    private final IncidentRepository incidentRepository;
 
-    public MonitorService(MonitoredUrlRepository monitoredUrlRepository) {
+    public MonitorService(
+            MonitoredUrlRepository monitoredUrlRepository,
+            PingLogRepository pingLogRepository,
+            IncidentRepository incidentRepository) {
         this.monitoredUrlRepository = monitoredUrlRepository;
+        this.pingLogRepository = pingLogRepository;
+        this.incidentRepository = incidentRepository;
     }
 
     public MonitorResponse createMonitor(CreateMonitorRequest request) {
@@ -41,6 +50,8 @@ public class MonitorService {
         if (!monitoredUrlRepository.existsById(id)) {
             throw new MonitorNotFoundException(id);
         }
+        pingLogRepository.deleteByMonitoredUrlId(id);
+        incidentRepository.deleteByMonitoredUrlId(id);
         monitoredUrlRepository.deleteById(id);
     }
 }
