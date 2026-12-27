@@ -1,6 +1,7 @@
 package com.example.demo.monitor;
 
 import com.example.demo.ping.PingLogResponse;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -25,22 +26,28 @@ public class MonitorController {
     }
 
     @PostMapping
+    @Operation(summary = "Create a monitor", description = "Register a URL for periodic availability checks.")
     public ResponseEntity<MonitorResponse> createMonitor(@Valid @RequestBody CreateMonitorRequest request) {
         MonitorResponse response = monitorService.createMonitor(request);
         return ResponseEntity.created(URI.create("/api/monitors/" + response.id())).body(response);
     }
 
     @GetMapping
+    @Operation(summary = "List monitors", description = "Return all configured URL monitors.")
     public ResponseEntity<List<MonitorResponse>> getAllMonitors() {
         return ResponseEntity.ok(monitorService.getAllMonitors());
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Get a monitor", description = "Return one monitor by its ID.")
     public ResponseEntity<MonitorResponse> getMonitorById(@PathVariable Long id) {
         return ResponseEntity.ok(monitorService.getMonitorById(id));
     }
 
     @GetMapping("/{id}/logs")
+    @Operation(
+            summary = "Get recent ping logs",
+            description = "Return the newest ping results for a monitor; limit defaults to 50 and is capped at 200.")
     public ResponseEntity<List<PingLogResponse>> getMonitorLogs(
             @PathVariable Long id,
             @RequestParam(defaultValue = "50") int limit) {
@@ -48,6 +55,9 @@ public class MonitorController {
     }
 
     @GetMapping("/{id}/summary")
+    @Operation(
+            summary = "Get monitor analytics",
+            description = "Return uptime, latency, ping counts, and open incident count for the requested number of hours.")
     public ResponseEntity<MonitorSummaryResponse> getMonitorSummary(
             @PathVariable Long id,
             @RequestParam(defaultValue = "24") int hours) {
@@ -55,6 +65,7 @@ public class MonitorController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Delete a monitor", description = "Delete a monitor and its ping log and incident history.")
     public ResponseEntity<Void> deleteMonitor(@PathVariable Long id) {
         monitorService.deleteMonitor(id);
         return ResponseEntity.noContent().build();

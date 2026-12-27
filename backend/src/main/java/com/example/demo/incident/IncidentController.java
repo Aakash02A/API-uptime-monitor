@@ -1,5 +1,6 @@
 package com.example.demo.incident;
 
+import io.swagger.v3.oas.annotations.Operation;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +19,7 @@ public class IncidentController {
     }
 
     @GetMapping
+    @Operation(summary = "List monitor incidents", description = "Return the monitor's incident history, newest first.")
     public ResponseEntity<List<IncidentResponse>> getIncidents(@PathVariable("id") Long monitorId) {
         return ResponseEntity.ok(incidentService.getIncidents(monitorId));
     }

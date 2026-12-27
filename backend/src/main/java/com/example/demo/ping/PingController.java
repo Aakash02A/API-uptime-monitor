@@ -3,6 +3,7 @@ package com.example.demo.ping;
 import com.example.demo.monitor.MonitorNotFoundException;
 import com.example.demo.monitor.MonitoredUrl;
 import com.example.demo.monitor.MonitoredUrlRepository;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,6 +23,7 @@ public class PingController {
     }
 
     @PostMapping
+    @Operation(summary = "Ping a monitor", description = "Run an immediate availability check and return its result.")
     public ResponseEntity<PingResponse> pingMonitor(@PathVariable Long id) {
         MonitoredUrl monitoredUrl = monitoredUrlRepository.findById(id)
                 .orElseThrow(() -> new MonitorNotFoundException(id));
