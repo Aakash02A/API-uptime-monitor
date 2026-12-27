@@ -1,5 +1,6 @@
 package com.example.demo.monitor;
 
+import com.example.demo.ping.PingLogResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -36,6 +38,20 @@ public class MonitorController {
     @GetMapping("/{id}")
     public ResponseEntity<MonitorResponse> getMonitorById(@PathVariable Long id) {
         return ResponseEntity.ok(monitorService.getMonitorById(id));
+    }
+
+    @GetMapping("/{id}/logs")
+    public ResponseEntity<List<PingLogResponse>> getMonitorLogs(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "50") int limit) {
+        return ResponseEntity.ok(monitorService.getRecentLogs(id, limit));
+    }
+
+    @GetMapping("/{id}/summary")
+    public ResponseEntity<MonitorSummaryResponse> getMonitorSummary(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "24") int hours) {
+        return ResponseEntity.ok(monitorService.getSummary(id, hours));
     }
 
     @DeleteMapping("/{id}")

@@ -11,4 +11,6 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     List<Incident> findAllByMonitoredUrlIdOrderByStartedAtDesc(Long monitoredUrlId);
 
     void deleteByMonitoredUrlId(Long monitoredUrlId);
+
+    long countByMonitoredUrlIdAndIsResolvedFalse(Long monitoredUrlId);
 }
