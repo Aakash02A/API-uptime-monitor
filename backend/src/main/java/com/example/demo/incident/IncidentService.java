@@ -1,5 +1,6 @@
 package com.example.demo.incident;
 
+import com.example.demo.alert.AlertService;
 import com.example.demo.monitor.MonitoredUrl;
 import com.example.demo.monitor.MonitoredUrlRepository;
 import com.example.demo.monitor.MonitorNotFoundException;
@@ -17,12 +18,15 @@ public class IncidentService {
 
     private final IncidentRepository incidentRepository;
     private final MonitoredUrlRepository monitoredUrlRepository;
+    private final AlertService alertService;
 
     public IncidentService(
             IncidentRepository incidentRepository,
-            MonitoredUrlRepository monitoredUrlRepository) {
+            MonitoredUrlRepository monitoredUrlRepository,
+            AlertService alertService) {
         this.incidentRepository = incidentRepository;
         this.monitoredUrlRepository = monitoredUrlRepository;
+        this.alertService = alertService;
     }
 
     @Transactional
@@ -38,6 +42,7 @@ public class IncidentService {
                         .cause(getCause(pingLog))
                         .build();
                 incidentRepository.save(incident);
+                alertService.sendIncidentOpenedAlert(monitor, incident);
                 log.warn("Opened incident for monitor {} ({}): {}",
                         monitor.getId(), monitor.getUrl(), incident.getCause());
             }
@@ -49,6 +54,7 @@ public class IncidentService {
                 incident.setResolvedAt(pingLog.getCheckedAt());
                 incident.setResolved(true);
                 incidentRepository.save(incident);
+                alertService.sendIncidentResolvedAlert(monitor, incident);
                 log.info("Resolved incident {} for monitor {}", incident.getId(), monitor.getId());
             });
         }

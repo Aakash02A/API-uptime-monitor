@@ -21,6 +21,16 @@ public class PingConfig {
                 .build();
     }
 
+    @Bean
+    public RestClient alertRestClient() {
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(Duration.ofSeconds(5));
+        requestFactory.setReadTimeout(Duration.ofSeconds(5));
+        return RestClient.builder()
+                .requestFactory(requestFactory)
+                .build();
+    }
+
     @Bean(destroyMethod = "close")
     public ExecutorService pingExecutorService() {
         return Executors.newVirtualThreadPerTaskExecutor();
