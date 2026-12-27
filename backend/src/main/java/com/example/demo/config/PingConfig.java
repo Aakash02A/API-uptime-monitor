@@ -1,6 +1,8 @@
 package com.example.demo.config;
 
 import java.time.Duration;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -17,5 +19,10 @@ public class PingConfig {
         return RestClient.builder()
                 .requestFactory(requestFactory)
                 .build();
+    }
+
+    @Bean(destroyMethod = "close")
+    public ExecutorService pingExecutorService() {
+        return Executors.newVirtualThreadPerTaskExecutor();
     }
 }
